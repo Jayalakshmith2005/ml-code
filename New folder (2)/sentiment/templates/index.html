@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sentiment Analysis</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: #fff;
+        }
+
+        .box {
+            width: 450px;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            outline: none;
+            resize: none;
+        }
+
+        .counter {
+            font-size: 12px;
+            color: gray;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        button {
+            margin-top: 12px;
+            padding: 10px;
+            width: 48%;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .analyze {
+            background: black;
+            color: white;
+        }
+
+        .clear {
+            background: #eee;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .loader {
+            display: none;
+            margin-top: 10px;
+            font-size: 14px;
+            color: gray;
+        }
+
+        .footer {
+            font-size: 12px;
+            color: gray;
+            margin-top: 15px;
+        }
+
+        .confidence {
+            font-size: 13px;
+            margin-top: 5px;
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h1>Sentiment Analysis</h1>
+
+    <form method="POST" onsubmit="showLoader()">
+        <textarea id="text" name="text" placeholder="Type your text here..." oninput="countChars()"></textarea>
+
+        <div class="counter" id="counter">0 characters</div>
+
+        <button type="submit" class="analyze">Analyze</button>
+        <button type="button" class="clear" onclick="clearText()">Clear</button>
+    </form>
+
+    <div class="loader" id="loader">⏳ Analyzing...</div>
+
+    {% if result %}
+    <div class="result">
+
+        <div style="font-size: 28px;">
+            {% if result == 'Positive' %} 😊
+            {% elif result == 'Negative' %} 😡
+            {% else %} 😐
+            {% endif %}
+        </div>
+
+        <strong>{{ result }}</strong>
+
+        <div class="confidence">
+            Confidence: {{ confidence }}%
+        </div>
+
+    </div>
+    {% endif %}
+
+    <button onclick="startVoice()">🎤 Voice Input</button>
+
+    <div class="footer">
+        Advanced Mini Project UI
+    </div>
+</div>
+
+<script>
+function countChars() {
+    let text = document.getElementById("text").value;
+    document.getElementById("counter").innerText = text.length + " characters";
+}
+
+function clearText() {
+    document.getElementById("text").value = "";
+    countChars();
+}
+
+function showLoader() {
+    document.getElementById("loader").style.display = "block";
+}
+
+// Voice input
+function startVoice() {
+    let recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.start();
+    recognition.onresult = function(event) {
+        document.getElementById("text").value = event.results[0][0].transcript;
+        countChars();
+    }
+}
+</script>
+
+</body>
+</html>
